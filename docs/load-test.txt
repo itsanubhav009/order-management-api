@@ -1,0 +1,14 @@
+POST https://order-management-api-xi.vercel.app/orders  60 requests, 10 at a time
+Finished in 2.3s
+
+  HTTP 201: 30
+  HTTP 429: 30
+  Different orders created: 1
+  Response time: median 210 ms, slowest 1763 ms
+
+A blocked response:
+  HTTP 429, Retry-After: 57
+  {"error":{"code":"rate_limited","message":"Too many write requests. Try again in 57 seconds.","details":[]}}
+
+Waiting 57s as told, then sending one more...
+  HTTP 201

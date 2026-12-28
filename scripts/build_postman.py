@@ -23,7 +23,7 @@ KEPT_HEADERS = {
     "x-ratelimit-remaining",
 }
 
-variables = {"order_id": "", "idempotency_key": str(uuid.uuid4())}
+variables = {"order_id": "", "idempotency_key": ""}
 folders: dict[str, list[dict]] = {}
 
 ORDER = {
@@ -55,8 +55,12 @@ def record(
     auth: bool = True,
     idempotent: bool = False,
     new_key: bool = False,
+    replayed: bool = False,
 ) -> None:
     """Send one request to the live API, check its status and add it to the collection."""
+    if new_key:
+        variables["idempotency_key"] = str(uuid.uuid4())
+
     headers = []
     if auth:
         headers.append({"key": "X-API-Key", "value": "{{api_key}}"})
@@ -71,6 +75,7 @@ def record(
     )
     print(f"{response.status_code}  {method:5} {path:28} {name}")
     assert response.status_code == expect, response.text
+    assert ("idempotent-replayed" in response.headers) == replayed
 
     creates = path == "/orders" and expect == 201
     if creates:
@@ -127,7 +132,8 @@ def main() -> None:
 
     f = "2. Idempotency"
     record(f, "First request creates", "POST", "/orders", 201, ORDER, idempotent=True, new_key=True)
-    record(f, "Same key returns the same order", "POST", "/orders", 201, ORDER, idempotent=True)
+    name = "Same key returns the same order"
+    record(f, name, "POST", "/orders", 201, ORDER, idempotent=True, replayed=True)
     different = {**ORDER, "items": items}
     record(f, "Same key, different body", "POST", "/orders", 422, different, idempotent=True)
 

@@ -1,0 +1,1403 @@
+{
+  "info": {
+    "name": "Order Management API",
+    "description": "Every saved example is a real response from https://order-management-api-xi.vercel.app.\n\nSet the `api_key` collection variable, then run the folders from top to bottom.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://order-management-api-xi.vercel.app"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    },
+    {
+      "key": "idempotency_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Main flow",
+      "item": [
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "https://order-management-api-xi.vercel.app/health"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('order_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "4c47f1e5-15ed-4e9b-80b7-4ff1fa8c9344"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                },
+                {
+                  "key": "location",
+                  "value": "/orders/1e590333-d01b-4139-9e3a-83a0a7b11874"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "29"
+                }
+              ],
+              "body": "{\n  \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n  \"status\": \"pending\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n  \"updated_at\": \"2026-12-28T07:36:10.839413Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get order (no key needed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/orders/{{order_id}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "https://order-management-api-xi.vercel.app/orders/1e590333-d01b-4139-9e3a-83a0a7b11874"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                }
+              ],
+              "body": "{\n  \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n  \"status\": \"pending\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n  \"updated_at\": \"2026-12-28T07:36:10.839413Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List pending orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": "{{base_url}}/orders?status=pending&limit=2"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders?status=pending&limit=2"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n      \"status\": \"pending\",\n      \"customer\": {\n        \"name\": \"Asha Verma\",\n        \"email\": \"asha@example.com\"\n      },\n      \"items\": [\n        {\n          \"product\": \"Silk scarf\",\n          \"quantity\": 2,\n          \"price\": \"1499.00\"\n        },\n        {\n          \"product\": \"Linen shirt\",\n          \"quantity\": 1,\n          \"price\": \"2250.50\"\n        }\n      ],\n      \"total\": \"5248.50\",\n      \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n      \"updated_at\": \"2026-12-28T07:36:10.839413Z\"\n    },\n    {\n      \"id\": \"71c94a63-10a0-43f0-97b4-7215a9270d0d\",\n      \"status\": \"pending\",\n      \"customer\": {\n        \"name\": \"Load Test\",\n        \"email\": \"load@example.com\"\n      },\n      \"items\": [\n        {\n          \"product\": \"Silk scarf\",\n          \"quantity\": 1,\n          \"price\": \"1499.00\"\n        }\n      ],\n      \"total\": \"1499.00\",\n      \"created_at\": \"2026-12-28T07:34:02.172385Z\",\n      \"updated_at\": \"2026-12-28T07:34:02.172385Z\"\n    }\n  ],\n  \"total\": 3,\n  \"limit\": 2,\n  \"offset\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update items while pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/1e590333-d01b-4139-9e3a-83a0a7b11874",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "28"
+                }
+              ],
+              "body": "{\n  \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n  \"status\": \"pending\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ],\n  \"total\": \"9000.00\",\n  \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n  \"updated_at\": \"2026-12-28T07:36:11.981023Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark as paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/1e590333-d01b-4139-9e3a-83a0a7b11874",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"paid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "27"
+                }
+              ],
+              "body": "{\n  \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n  \"status\": \"paid\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ],\n  \"total\": \"9000.00\",\n  \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n  \"updated_at\": \"2026-12-28T07:36:12.357920Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/cancel"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/1e590333-d01b-4139-9e3a-83a0a7b11874/cancel"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:34:03 GMT"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "26"
+                }
+              ],
+              "body": "{\n  \"id\": \"1e590333-d01b-4139-9e3a-83a0a7b11874\",\n  \"status\": \"cancelled\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ],\n  \"total\": \"9000.00\",\n  \"created_at\": \"2026-12-28T07:36:10.839413Z\",\n  \"updated_at\": \"2026-12-28T07:36:12.757499Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Idempotency",
+      "item": [
+        {
+          "name": "First request creates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('order_id', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "407df74c-82f5-455e-88f7-896c79a01559"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                },
+                {
+                  "key": "location",
+                  "value": "/orders/b7102117-2497-4cf9-872d-3609811e4b12"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "25"
+                }
+              ],
+              "body": "{\n  \"id\": \"b7102117-2497-4cf9-872d-3609811e4b12\",\n  \"status\": \"pending\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:13.127114Z\",\n  \"updated_at\": \"2026-12-28T07:36:13.127114Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Same key returns the same order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('order_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "407df74c-82f5-455e-88f7-896c79a01559"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                },
+                {
+                  "key": "idempotent-replayed",
+                  "value": "true"
+                },
+                {
+                  "key": "location",
+                  "value": "/orders/b7102117-2497-4cf9-872d-3609811e4b12"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "24"
+                }
+              ],
+              "body": "{\n  \"id\": \"b7102117-2497-4cf9-872d-3609811e4b12\",\n  \"status\": \"pending\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:13.127114Z\",\n  \"updated_at\": \"2026-12-28T07:36:13.127114Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Same key, different body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Unprocessable Entity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "407df74c-82f5-455e-88f7-896c79a01559"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"idempotency_key_reused\",\n    \"message\": \"This Idempotency-Key was already used with a different request body.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Errors",
+      "item": [
+        {
+          "name": "No API key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Send a valid API key in the X-API-Key header.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Invalid fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"name\": \"Asha\",\n    \"email\": \"not-an-email\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 0,\n      \"price\": \"-5\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Unprocessable Entity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer\": {\n    \"name\": \"Asha\",\n    \"email\": \"not-an-email\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 0,\n      \"price\": \"-5\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"validation_error\",\n    \"message\": \"The request is not valid.\",\n    \"details\": [\n      {\n        \"field\": \"body.customer.email\",\n        \"message\": \"value is not a valid email address: An email address must have an @-sign.\"\n      },\n      {\n        \"field\": \"body.items.0.quantity\",\n        \"message\": \"Input should be greater than or equal to 1\"\n      },\n      {\n        \"field\": \"body.items.0.price\",\n        \"message\": \"Input should be greater than or equal to 0\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/orders/00000000-0000-0000-0000-000000000000"
+          },
+          "response": [
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "https://order-management-api-xi.vercel.app/orders/00000000-0000-0000-0000-000000000000"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"order_not_found\",\n    \"message\": \"No order with id 00000000-0000-0000-0000-000000000000.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ship before paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shipped\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/b7102117-2497-4cf9-872d-3609811e4b12",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_status_change\",\n    \"message\": \"A pending order cannot become shipped.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark as paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/b7102117-2497-4cf9-872d-3609811e4b12",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"paid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "20"
+                }
+              ],
+              "body": "{\n  \"id\": \"b7102117-2497-4cf9-872d-3609811e4b12\",\n  \"status\": \"paid\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:13.127114Z\",\n  \"updated_at\": \"2026-12-28T07:36:16.220119Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Edit items after paid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/b7102117-2497-4cf9-872d-3609811e4b12",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"product\": \"Wool coat\",\n      \"quantity\": 1,\n      \"price\": \"9000.00\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"order_not_editable\",\n    \"message\": \"Customer and items can only change while pending; this order is paid.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark as shipped",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shipped\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/b7102117-2497-4cf9-872d-3609811e4b12",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:13 GMT"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30"
+                },
+                {
+                  "key": "x-ratelimit-remaining",
+                  "value": "18"
+                }
+              ],
+              "body": "{\n  \"id\": \"b7102117-2497-4cf9-872d-3609811e4b12\",\n  \"status\": \"shipped\",\n  \"customer\": {\n    \"name\": \"Asha Verma\",\n    \"email\": \"asha@example.com\"\n  },\n  \"items\": [\n    {\n      \"product\": \"Silk scarf\",\n      \"quantity\": 2,\n      \"price\": \"1499.00\"\n    },\n    {\n      \"product\": \"Linen shirt\",\n      \"quantity\": 1,\n      \"price\": \"2250.50\"\n    }\n  ],\n  \"total\": \"5248.50\",\n  \"created_at\": \"2026-12-28T07:36:13.127114Z\",\n  \"updated_at\": \"2026-12-28T07:36:17.128385Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel after shipped",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "url": "{{base_url}}/orders/{{order_id}}/cancel"
+          },
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "{{api_key}}"
+                  }
+                ],
+                "url": "https://order-management-api-xi.vercel.app/orders/b7102117-2497-4cf9-872d-3609811e4b12/cancel"
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "date",
+                  "value": "Mon, 28 Dec 2026 07:36:17 GMT"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"code\": \"invalid_status_change\",\n    \"message\": \"A shipped order cannot become cancelled.\",\n    \"details\": []\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
